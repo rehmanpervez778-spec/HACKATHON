@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMBER — Train. Track. Transform.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+/* ============================= EMBER DESIGN TOKENS ============================= */
+:root{
+  --iron:#1B1A18;
+  --iron-2:#232220;
+  --iron-3:#2C2A27;
+  --chalk:#F3EFE6;
+  --chalk-dim:#C9C3B5;
+  --ember:#FF5A1F;
+  --ember-dim:#B8431A;
+  --teal:#279E80;
+  --teal-dim:#1F6F5C;
+  --rust:#C1440E;
+  --steel:#8A8578;
+  --line: rgba(243,239,230,0.14);
+  --line-strong: rgba(243,239,230,0.28);
+  --display: 'Bebas Neue', sans-serif;
+  --body: 'Inter', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  background:var(--iron);
+  color:var(--chalk);
+  font-family:var(--body);
+  font-size:15px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--ember);color:var(--iron);}
+a{color:var(--ember);text-decoration:none;}
+.hidden{display:none !important;}
+h1,h2,h3,h4,.disp{font-family:var(--display);letter-spacing:.02em;font-weight:400;text-transform:uppercase;}
+.mono{font-family:var(--mono);}
+.eyebrow{
+  font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--ember);font-weight:700;
+}
+.hairline{border:none;border-top:1px solid var(--line);margin:1.25rem 0;}
+.card-plate{
+  background:var(--iron-2);
+  border:1px solid var(--line);
+  border-radius:2px;
+  padding:1.5rem;
+}
+.card-plate.tight{padding:1rem 1.25rem;}
+.btn-ember{
+  background:var(--ember);border:1px solid var(--ember);color:#181410;
+  font-family:var(--display);letter-spacing:.06em;font-size:1.05rem;
+  padding:.55rem 1.4rem;border-radius:2px;text-transform:uppercase;
+  transition:.15s ease;
+}
+.btn-ember:hover{background:#ff7440;border-color:#ff7440;color:#181410;}
+.btn-outline-chalk{
+  background:transparent;border:1px solid var(--line-strong);color:var(--chalk);
+  font-family:var(--display);letter-spacing:.06em;font-size:1.05rem;
+  padding:.5rem 1.3rem;border-radius:2px;text-transform:uppercase;
+}
+.btn-outline-chalk:hover{border-color:var(--ember);color:var(--ember);}
+.btn-ghost-sm{
+  background:transparent;border:1px solid var(--line);color:var(--chalk-dim);
+  font-size:.78rem;padding:.3rem .7rem;border-radius:2px;font-family:var(--body);font-weight:600;
+}
+.btn-ghost-sm:hover{border-color:var(--ember);color:var(--ember);}
+.btn-teal{background:var(--teal-dim);border:1px solid var(--teal-dim);color:var(--chalk);font-weight:700;border-radius:2px;}
+.btn-teal:hover{background:var(--teal);border-color:var(--teal);color:var(--iron);}
+.form-control,.form-select{
+  background:var(--iron);border:1px solid var(--line-strong);color:var(--chalk);border-radius:2px;
+}
+.form-control:focus,.form-select:focus{
+  background:var(--iron);color:var(--chalk);border-color:var(--ember);
+  box-shadow:0 0 0 3px rgba(255,90,31,.18);
+}
+.form-control::placeholder{color:var(--steel);}
+.form-check-input{background-color:var(--iron);border:1px solid var(--line-strong);}
+.form-check-input:checked{background-color:var(--ember);border-color:var(--ember);}
+label.form-label{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--steel);font-weight:700;}
+:focus-visible{outline:2px solid var(--ember);outline-offset:2px;}
+
+/* ---------- Auth screen ---------- */
+#screen-auth{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+#screen-auth::before{
+  content:"";position:absolute;inset:0;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size:42px 42px;opacity:.35;pointer-events:none;
+}
+.brand-mark{font-family:var(--display);font-size:2.6rem;letter-spacing:.04em;color:var(--chalk);}
+.brand-mark span{color:var(--ember);}
+.auth-wrap{position:relative;z-index:1;width:100%;max-width:420px;padding:1rem;}
+.admin-corner{position:absolute;top:1.25rem;right:1.5rem;z-index:2;}
+
+/* ---------- App shell ---------- */
+#screen-app{display:flex;min-height:100vh;}
+.sidenav{
+  width:240px;flex:0 0 240px;background:var(--iron-2);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;padding:1.25rem 0;
+}
+.sidenav .brand-mark{font-size:1.6rem;padding:0 1.25rem 1rem;border-bottom:1px solid var(--line);margin-bottom:.75rem;}
+.nav-tag{
+  display:flex;align-items:center;gap:.65rem;padding:.65rem 1.25rem;color:var(--chalk-dim);
+  font-family:var(--mono);font-size:.85rem;border-left:3px solid transparent;cursor:pointer;
+}
+.nav-tag .num{color:var(--steel);font-size:.75rem;}
+.nav-tag:hover{color:var(--chalk);background:rgba(243,239,230,.03);}
+.nav-tag.active{color:var(--chalk);border-left-color:var(--ember);background:rgba(255,90,31,.08);}
+.nav-tag.active .num{color:var(--ember);}
+.sidenav-foot{margin-top:auto;padding:1rem 1.25rem 0;border-top:1px solid var(--line);}
+.main-area{flex:1;min-width:0;padding:1.75rem 2.25rem 4rem;}
+.topbar{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1.5rem;flex-wrap:wrap;gap:.5rem;}
+
+/* ---------- Streak dial (signature element) ---------- */
+.streak-dial{
+  --pct: 0;
+  width:132px;height:132px;border-radius:50%;
+  background:
+    radial-gradient(closest-side, var(--iron-2) 68%, transparent 69% 100%),
+    conic-gradient(var(--ember) calc(var(--pct)*1%), var(--iron-3) 0);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;position:relative;
+}
+.streak-dial::after{
+  content:"";position:absolute;inset:6px;border-radius:50%;border:1px dashed var(--line-strong);
+}
+.streak-dial .n{font-family:var(--display);font-size:2.6rem;line-height:.9;color:var(--chalk);}
+.streak-dial .lbl{font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;color:var(--ember);text-transform:uppercase;}
+
+/* ---------- Stat plates ---------- */
+.stat-plate{border:1px solid var(--line);background:var(--iron-2);padding:1rem 1.1rem;border-radius:2px;height:100%;}
+.stat-plate .k{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--steel);}
+.stat-plate .v{font-family:var(--display);font-size:1.9rem;color:var(--chalk);line-height:1.1;}
+.stat-plate .v small{font-family:var(--body);font-size:.85rem;color:var(--chalk-dim);}
+
+/* progress bars */
+.bar-track{background:var(--iron-3);border-radius:2px;height:8px;overflow:hidden;border:1px solid var(--line);}
+.bar-fill{height:100%;background:var(--ember);}
+.bar-fill.teal{background:var(--teal);}
+
+/* meal / exercise rows */
+.meal-row,.ex-row{
+  display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;
+  padding:.75rem 0;border-bottom:1px solid var(--line);
+}
+.meal-row:last-child,.ex-row:last-child{border-bottom:none;}
+.meal-tag{font-family:var(--mono);font-size:.7rem;color:var(--ember);letter-spacing:.1em;text-transform:uppercase;}
+
+.day-tab{
+  font-family:var(--mono);font-size:.75rem;padding:.4rem .8rem;border:1px solid var(--line);
+  border-radius:2px;color:var(--chalk-dim);cursor:pointer;background:transparent;
+}
+.day-tab.active{background:var(--ember);border-color:var(--ember);color:#181410;font-weight:700;}
+.day-tab.rest{opacity:.55;}
+
+/* chatbot */
+.chat-window{height:420px;overflow-y:auto;background:var(--iron);border:1px solid var(--line);border-radius:2px;padding:1rem;}
+.msg{max-width:80%;padding:.55rem .8rem;border-radius:2px;margin-bottom:.6rem;font-size:.92rem;line-height:1.45;}
+.msg.bot{background:var(--iron-3);border:1px solid var(--line);}
+.msg.user{background:var(--ember);color:#181410;margin-left:auto;font-weight:600;}
+.msg small{display:block;color:var(--steel);font-family:var(--mono);font-size:.62rem;margin-top:.3rem;}
+
+.badge-goal{font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;padding:.25rem .55rem;border:1px solid var(--line-strong);border-radius:2px;text-transform:uppercase;}
+.badge-active{border-color:var(--teal);color:var(--teal);}
+.badge-suspended{border-color:var(--rust);color:var(--rust);}
+
+.empty-state{border:1px dashed var(--line-strong);padding:2.5rem 1.5rem;text-align:center;color:var(--steel);}
+.empty-state .disp{color:var(--chalk-dim);font-size:1.4rem;}
+
+.wizard-step{display:none;}
+.wizard-step.active{display:block;}
+.wizard-dots{display:flex;gap:.4rem;margin-bottom:1.5rem;}
+.wizard-dots span{height:4px;flex:1;background:var(--iron-3);border-radius:2px;}
+.wizard-dots span.done{background:var(--ember);}
+
+table.table-ember{color:var(--chalk);}
+table.table-ember th{font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--steel);border-bottom:1px solid var(--line-strong);}
+table.table-ember td{border-bottom:1px solid var(--line);vertical-align:middle;}
+
+.pill-check{cursor:pointer;user-select:none;}
+
+@media (max-width: 860px){
+  #screen-app{flex-direction:column;}
+  .sidenav{width:100%;flex:none;flex-direction:row;overflow-x:auto;padding:.75rem;align-items:center;}
+  .sidenav .brand-mark{display:none;}
+  .nav-tag{border-left:none;border-bottom:3px solid transparent;white-space:nowrap;}
+  .nav-tag.active{border-bottom-color:var(--ember);}
+  .sidenav-foot{margin-top:0;margin-left:auto;border-top:none;padding:0 0 0 .5rem;}
+  .main-area{padding:1.25rem 1rem 3rem;}
+}
+@media (prefers-reduced-motion: reduce){ *{transition:none !important;animation:none !important;} }
+</style>
+</head>
+<body>
+
+<!-- ============================= AUTH SCREEN ============================= -->
+<section id="screen-auth">
+  <div class="admin-corner">
+    <button class="btn-ghost-sm" onclick="Admin.promptGate()">Admin access</button>
+  </div>
+  <div class="auth-wrap">
+    <div class="text-center mb-4">
+      <div class="brand-mark">EMBER<span>.</span></div>
+      <div class="eyebrow mt-1">Train. Track. Transform.</div>
+    </div>
+    <div class="card-plate">
+      <ul class="nav nav-tabs mb-3" style="border-bottom:1px solid var(--line);">
+        <li class="nav-item"><button class="nav-link" id="tab-login-btn" onclick="Auth.switchTab('login')">Log in</button></li>
+        <li class="nav-item"><button class="nav-link" id="tab-register-btn" onclick="Auth.switchTab('register')">Register</button></li>
+      </ul>
+
+      <div id="pane-login">
+        <form onsubmit="return Auth.login(event)">
+          <div class="mb-3"><label class="form-label">Email</label><input required type="email" class="form-control" id="login-email" placeholder="you@example.com"></div>
+          <div class="mb-3"><label class="form-label">Password</label><input required type="password" class="form-control" id="login-password" placeholder="••••••••"></div>
+          <div id="login-error" class="text-danger small mb-2"></div>
+          <button class="btn btn-ember w-100" type="submit">Log in</button>
+        </form>
+        <hr class="hairline">
+        <button class="btn btn-teal w-100" onclick="Auth.demoLogin()">Use demo account</button>
+        <div class="text-center mt-2" style="font-size:.72rem;color:var(--steel);">demo@ember.app · fully populated, no signup needed</div>
+      </div>
+
+      <div id="pane-register" class="hidden">
+        <form onsubmit="return Auth.register(event)">
+          <div class="mb-3"><label class="form-label">Full name</label><input required class="form-control" id="reg-name" placeholder="Alex Rivera"></div>
+          <div class="mb-3"><label class="form-label">Email</label><input required type="email" class="form-control" id="reg-email" placeholder="you@example.com"></div>
+          <div class="mb-3"><label class="form-label">Password</label><input required minlength="4" type="password" class="form-control" id="reg-password" placeholder="min 4 characters"></div>
+          <div id="reg-error" class="text-danger small mb-2"></div>
+          <button class="btn btn-ember w-100" type="submit">Create account</button>
+        </form>
+      </div>
+    </div>
+    <div class="text-center mt-3" style="font-size:.72rem;color:var(--steel);">All data stays in this browser via localStorage. Nothing is sent anywhere.</div>
+  </div>
+</section>
+
+<!-- ============================= ADMIN GATE MODAL ============================= -->
+<div id="admin-gate" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:flex;align-items:center;justify-content:center;">
+  <div class="card-plate" style="width:320px;">
+    <div class="eyebrow mb-2">Restricted</div>
+    <h4 class="mb-3">Admin passcode</h4>
+    <input type="password" id="admin-passcode-input" class="form-control mb-2" placeholder="Passcode">
+    <div id="admin-gate-error" class="text-danger small mb-2"></div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-ember flex-fill" onclick="Admin.checkGate()">Enter</button>
+      <button class="btn btn-outline-chalk" onclick="Admin.closeGate()">Cancel</button>
+    </div>
+    <div class="mt-2" style="font-size:.68rem;color:var(--steel);">Demo passcode: <span class="mono">EMBER2026</span> — client-side gate only, not real security.</div>
+  </div>
+</div>
+
+<!-- ============================= ONBOARDING ============================= -->
+<section id="screen-onboarding" class="hidden" style="min-height:100vh;padding:2.5rem 1rem;">
+  <div style="max-width:640px;margin:0 auto;">
+    <div class="d-flex justify-content-between align-items-baseline mb-2">
+      <div class="brand-mark" style="font-size:1.6rem;">EMBER<span>.</span></div>
+      <button class="btn-ghost-sm" onclick="Auth.logout()">Exit</button>
+    </div>
+    <div class="eyebrow mb-1">Setup — 01 of 01</div>
+    <h2 class="mb-3">Build your profile</h2>
+    <div class="wizard-dots" id="wizard-dots"></div>
+
+    <form id="onboard-form" onsubmit="return Onboard.submit(event)">
+      <!-- step 1: body stats -->
+      <div class="wizard-step active" data-step="1">
+        <div class="card-plate">
+          <div class="eyebrow mb-3">Body stats</div>
+          <div class="row g-3">
+            <div class="col-6"><label class="form-label">Age</label><input required type="number" min="13" max="90" class="form-control" id="ob-age"></div>
+            <div class="col-6"><label class="form-label">Biological sex</label>
+              <select class="form-select" id="ob-sex"><option value="male">Male</option><option value="female">Female</option></select>
+            </div>
+            <div class="col-6"><label class="form-label">Height (cm)</label><input required type="number" min="120" max="230" class="form-control" id="ob-height"></div>
+            <div class="col-6"><label class="form-label">Weight (kg)</label><input required type="number" step="0.1" min="30" max="250" class="form-control" id="ob-weight"></div>
+          </div>
+        </div>
+      </div>
+      <!-- step 2: goal -->
+      <div class="wizard-step" data-step="2">
+        <div class="card-plate">
+          <div class="eyebrow mb-3">Primary goal</div>
+          <div class="row g-2" id="ob-goal-options"></div>
+        </div>
+      </div>
+      <!-- step 3: activity + location -->
+      <div class="wizard-step" data-step="3">
+        <div class="card-plate">
+          <div class="eyebrow mb-3">Activity level</div>
+          <select class="form-select mb-4" id="ob-activity">
+            <option value="sedentary">Sedentary — desk job, little exercise</option>
+            <option value="light">Light — exercise 1-3 days/week</option>
+            <option value="moderate">Moderate — exercise 3-5 days/week</option>
+            <option value="active">Active — exercise 6-7 days/week</option>
+            <option value="veryActive">Very active — hard training + physical job</option>
+          </select>
+          <div class="eyebrow mb-3">Workout location</div>
+          <div class="row g-2">
+            <div class="col-6"><input type="radio" class="btn-check" name="ob-location" id="loc-home" value="home" checked><label class="btn btn-outline-chalk w-100" for="loc-home">Home</label></div>
+            <div class="col-6"><input type="radio" class="btn-check" name="ob-location" id="loc-gym" value="gym"><label class="btn btn-outline-chalk w-100" for="loc-gym">Gym</label></div>
+          </div>
+        </div>
+      </div>
+      <!-- step 4: diet -->
+      <div class="wizard-step" data-step="4">
+        <div class="card-plate">
+          <div class="eyebrow mb-3">Diet preference</div>
+          <select class="form-select mb-4" id="ob-diet">
+            <option value="veg">Vegetarian</option>
+            <option value="nonveg">Non-vegetarian</option>
+            <option value="vegan">Vegan</option>
+            <option value="eggetarian">Eggetarian</option>
+          </select>
+          <div class="eyebrow mb-3">Allergies / exclusions</div>
+          <div class="row g-2" id="ob-allergy-options"></div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between mt-4">
+        <button type="button" class="btn btn-outline-chalk" id="ob-prev" onclick="Onboard.prev()">Back</button>
+        <button type="button" class="btn btn-ember" id="ob-next" onclick="Onboard.next()">Continue</button>
+        <button type="submit" class="btn btn-ember hidden" id="ob-submit">Generate my plans</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- ============================= MAIN APP ============================= -->
+<section id="screen-app" class="hidden">
+  <nav class="sidenav">
+    <div class="brand-mark">EMBER<span>.</span></div>
+    <div class="nav-tag active" data-view="dashboard" onclick="Router.go('dashboard')"><span class="num">01</span> Dashboard</div>
+    <div class="nav-tag" data-view="diet" onclick="Router.go('diet')"><span class="num">02</span> Diet plan</div>
+    <div class="nav-tag" data-view="workout" onclick="Router.go('workout')"><span class="num">03</span> Workout plan</div>
+    <div class="nav-tag" data-view="habits" onclick="Router.go('habits')"><span class="num">04</span> Habit tracker</div>
+    <div class="nav-tag" data-view="progress" onclick="Router.go('progress')"><span class="num">05</span> Progress</div>
+    <div class="nav-tag" data-view="coach" onclick="Router.go('coach')"><span class="num">06</span> Coach chat</div>
+    <div class="nav-tag" data-view="profile" onclick="Router.go('profile')"><span class="num">07</span> Profile</div>
+    <div class="sidenav-foot">
+      <div class="mono" style="font-size:.72rem;color:var(--steel);" id="sidenav-username">—</div>
+      <button class="btn-ghost-sm mt-2 w-100" onclick="Auth.logout()">Log out</button>
+    </div>
+  </nav>
+  <div class="main-area" id="main-area"><!-- view injected here --></div>
+</section>
+
+<!-- ============================= ADMIN PANEL ============================= -->
+<section id="screen-admin" class="hidden" style="min-height:100vh;padding:1.75rem 2.25rem 4rem;max-width:1200px;margin:0 auto;">
+  <div class="topbar">
+    <div>
+      <div class="eyebrow">Restricted area</div>
+      <h2 class="mb-0">Admin console</h2>
+    </div>
+    <button class="btn-outline-chalk btn" onclick="Admin.exit()">Exit admin</button>
+  </div>
+  <div id="admin-content"></div>
+</section>
+
+<script>
+/* ================================================================
+   EMBER — client-side fitness coach. All state lives in localStorage.
+   Keys: ember_users (array), ember_session (userId)
+   ================================================================ */
+const DB_USERS = 'ember_users';
+const DB_SESSION = 'ember_session';
+const ADMIN_PASSCODE = 'EMBER2026';
+const TODAY = () => new Date().toISOString().slice(0,10);
+const uid = () => 'u_' + Math.random().toString(36).slice(2,10);
+
+/* ---------------------------- DB layer ---------------------------- */
+const DB = {
+  all(){ try{ return JSON.parse(localStorage.getItem(DB_USERS)) || []; }catch(e){ return []; } },
+  save(users){ localStorage.setItem(DB_USERS, JSON.stringify(users)); },
+  find(id){ return DB.all().find(u=>u.id===id); },
+  findByEmail(email){ return DB.all().find(u=>u.email.toLowerCase()===email.toLowerCase()); },
+  upsert(user){
+    const users = DB.all();
+    const i = users.findIndex(u=>u.id===user.id);
+    if(i>=0) users[i]=user; else users.push(user);
+    DB.save(users);
+  },
+  remove(id){ DB.save(DB.all().filter(u=>u.id!==id)); },
+  getSession(){ return localStorage.getItem(DB_SESSION); },
+  setSession(id){ localStorage.setItem(DB_SESSION, id); },
+  clearSession(){ localStorage.removeItem(DB_SESSION); }
+};
+
+let CURRENT = null; // hydrated user object in memory
+
+/* ---------------------------- Seed data ---------------------------- */
+function seedIfEmpty(){
+  if(DB.all().length) return;
+  const demo = makeBlankUser('Demo Athlete','demo@ember.app','demo1234');
+  demo.profile = {age:29, sex:'female', heightCm:165, weightKg:68, goal:'loss', activityLevel:'moderate', location:'gym', dietPref:'veg', allergies:['nuts']};
+  demo.onboarded = true;
+  demo.computed = Calc.compute(demo.profile);
+  demo.dietPlan = Diet.generate(demo.profile);
+  demo.workoutPlan = Workout.generate(demo.profile);
+  // backfill 6 days of habits + a small streak
+  for(let i=6;i>=1;i--){
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const key = d.toISOString().slice(0,10);
+    demo.habits[key] = {water:8, meals:{breakfast:true,lunch:true,dinner:true}, workoutDone:true, sleepHours:7.5};
+  }
+  demo.habits[TODAY()] = {water:5, meals:{breakfast:true,lunch:true,dinner:false}, workoutDone:false, sleepHours:0};
+  demo.weightLogs = [
+    {date:daysAgo(28), weight:71.2, note:'Starting point'},
+    {date:daysAgo(21), weight:70.4, note:''},
+    {date:daysAgo(14), weight:69.6, note:'Feeling stronger'},
+    {date:daysAgo(7), weight:68.9, note:''},
+    {date:daysAgo(1), weight:68.0, note:'Good week'},
+  ];
+  demo.streak = Habits.computeStreak(demo);
+  DB.upsert(demo);
+
+  // extra dummy accounts purely so the admin panel has something to show
+  const seeds = [
+    {name:'Marco Diaz', email:'marco@example.com', goal:'muscle', streak:12, status:'active'},
+    {name:'Priya Nair', email:'priya@example.com', goal:'maintain', streak:3, status:'active'},
+    {name:'Jonas Weber', email:'jonas@example.com', goal:'gain', streak:0, status:'suspended'},
+    {name:'Yuki Tanaka', email:'yuki@example.com', goal:'loss', streak:21, status:'active'},
+  ];
+  seeds.forEach(s=>{
+    const u = makeBlankUser(s.name, s.email, 'placeholder');
+    u.onboarded = true;
+    u.status = s.status;
+    u.profile = {age:26+Math.floor(Math.random()*15), sex: Math.random()>.5?'male':'female', heightCm:170, weightKg:75, goal:s.goal, activityLevel:'moderate', location:'home', dietPref:'nonveg', allergies:[]};
+    u.computed = Calc.compute(u.profile);
+    u.streak = s.streak;
+    u.createdAt = daysAgo(30+Math.floor(Math.random()*60));
+    DB.upsert(u);
+  });
+}
+function daysAgo(n){ const d=new Date(); d.setDate(d.getDate()-n); return d.toISOString().slice(0,10); }
+function makeBlankUser(name,email,password){
+  return {
+    id: uid(), name, email, password, role:'user', status:'active', createdAt: TODAY(),
+    onboarded:false, profile:null, computed:null,
+    dietPlan:null, workoutPlan:null,
+    habits:{}, streak:0, weightLogs:[]
+  };
+}
+
+/* ================================================================ AUTH */
+const Auth = {
+  switchTab(which){
+    document.getElementById('pane-login').classList.toggle('hidden', which!=='login');
+    document.getElementById('pane-register').classList.toggle('hidden', which!=='register');
+    document.getElementById('tab-login-btn').classList.toggle('active', which==='login');
+    document.getElementById('tab-register-btn').classList.toggle('active', which==='register');
+  },
+  register(e){
+    e.preventDefault();
+    const name = document.getElementById('reg-name').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const password = document.getElementById('reg-password').value;
+    const err = document.getElementById('reg-error'); err.textContent='';
+    if(DB.findByEmail(email)){ err.textContent='An account with that email already exists.'; return false; }
+    const user = makeBlankUser(name, email, password);
+    DB.upsert(user);
+    DB.setSession(user.id);
+    App.boot();
+    return false;
+  },
+  login(e){
+    e.preventDefault();
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+    const err = document.getElementById('login-error'); err.textContent='';
+    const user = DB.findByEmail(email);
+    if(!user || user.password!==password){ err.textContent='Incorrect email or password.'; return false; }
+    if(user.status==='suspended'){ err.textContent='This account has been suspended. Contact an admin.'; return false; }
+    DB.setSession(user.id);
+    App.boot();
+    return false;
+  },
+  demoLogin(){
+    const user = DB.findByEmail('demo@ember.app');
+    DB.setSession(user.id);
+    App.boot();
+  },
+  logout(){
+    DB.clearSession(); CURRENT=null;
+    location.hash='';
+    Screens.show('auth');
+  }
+};
+
+/* ================================================================ CALCULATIONS */
+const Calc = {
+  activityMult:{sedentary:1.2, light:1.375, moderate:1.55, active:1.725, veryActive:1.9},
+  compute(profile){
+    const {age, sex, heightCm, weightKg, goal, activityLevel} = profile;
+    const bmr = sex==='male'
+      ? 10*weightKg + 6.25*heightCm - 5*age + 5
+      : 10*weightKg + 6.25*heightCm - 5*age - 161;
+    const tdee = bmr * Calc.activityMult[activityLevel];
+    let target = tdee;
+    if(goal==='loss') target = tdee - 500;
+    if(goal==='gain') target = tdee + 400;
+    if(goal==='muscle') target = tdee + 250;
+    target = Math.max(1200, Math.round(target));
+    const proteinPerKg = (goal==='muscle'||goal==='loss') ? 2.0 : 1.6;
+    const proteinG = Math.round(weightKg*proteinPerKg);
+    const fatG = Math.round((target*0.25)/9);
+    const carbG = Math.max(0, Math.round((target - proteinG*4 - fatG*9)/4));
+    const heightM = heightCm/100;
+    const bmi = +(weightKg/(heightM*heightM)).toFixed(1);
+    let bmiCategory = 'Normal';
+    if(bmi<18.5) bmiCategory='Underweight';
+    else if(bmi>=25 && bmi<30) bmiCategory='Overweight';
+    else if(bmi>=30) bmiCategory='Obese';
+    return {bmr:Math.round(bmr), tdee:Math.round(tdee), targetCalories:target, macros:{protein:proteinG,fat:fatG,carb:carbG}, bmi, bmiCategory};
+  }
+};
+
+/* ================================================================ ONBOARDING */
+const GOALS = [
+  {id:'loss', label:'Lose fat', desc:'Calorie deficit, cardio + full-body work'},
+  {id:'gain', label:'Gain weight', desc:'Calorie surplus, heavy compound lifts'},
+  {id:'muscle', label:'Build muscle', desc:'Moderate surplus, hypertrophy volume'},
+  {id:'maintain', label:'Maintain', desc:'Steady calories, balanced training'},
+];
+const ALLERGENS = ['milk','nuts','gluten','egg','soy','shellfish','fish'];
+const Onboard = {
+  step:1, totalSteps:4,
+  init(){
+    Onboard.step=1;
+    document.getElementById('ob-goal-options').innerHTML = GOALS.map(g=>`
+      <div class="col-6">
+        <input type="radio" class="btn-check" name="ob-goal" id="goal-${g.id}" value="${g.id}" ${g.id==='loss'?'checked':''}>
+        <label class="btn btn-outline-chalk w-100 text-start py-2" for="goal-${g.id}" style="height:100%;">
+          <div class="disp" style="font-size:1.1rem;">${g.label}</div>
+          <div style="font-size:.72rem;color:var(--chalk-dim);text-transform:none;letter-spacing:0;font-family:var(--body);">${g.desc}</div>
+        </label>
+      </div>`).join('');
+    document.getElementById('ob-allergy-options').innerHTML = ALLERGENS.map(a=>`
+      <div class="col-4">
+        <input type="checkbox" class="btn-check" id="allergy-${a}" value="${a}">
+        <label class="btn btn-outline-chalk w-100 text-capitalize" for="allergy-${a}">${a}</label>
+      </div>`).join('');
+    Onboard.renderDots();
+    Onboard.renderStep();
+  },
+  renderDots(){
+    document.getElementById('wizard-dots').innerHTML = Array.from({length:Onboard.totalSteps}).map((_,i)=>
+      `<span class="${i < Onboard.step ? 'done':''}"></span>`).join('');
+  },
+  renderStep(){
+    document.querySelectorAll('.wizard-step').forEach(s=> s.classList.toggle('active', +s.dataset.step===Onboard.step));
+    document.getElementById('ob-prev').classList.toggle('hidden', Onboard.step===1);
+    document.getElementById('ob-next').classList.toggle('hidden', Onboard.step===Onboard.totalSteps);
+    document.getElementById('ob-submit').classList.toggle('hidden', Onboard.step!==Onboard.totalSteps);
+    Onboard.renderDots();
+  },
+  next(){
+    if(Onboard.step===1){
+      const age=+document.getElementById('ob-age').value, h=+document.getElementById('ob-height').value, w=+document.getElementById('ob-weight').value;
+      if(!age||!h||!w){ alert('Fill in your age, height and weight to continue.'); return; }
+    }
+    if(Onboard.step<Onboard.totalSteps){ Onboard.step++; Onboard.renderStep(); }
+  },
+  prev(){ if(Onboard.step>1){ Onboard.step--; Onboard.renderStep(); } },
+  submit(e){
+    e.preventDefault();
+    const profile = {
+      age:+document.getElementById('ob-age').value,
+      sex: document.getElementById('ob-sex').value,
+      heightCm:+document.getElementById('ob-height').value,
+      weightKg:+document.getElementById('ob-weight').value,
+      goal: document.querySelector('input[name="ob-goal"]:checked').value,
+      activityLevel: document.getElementById('ob-activity').value,
+      location: document.querySelector('input[name="ob-location"]:checked').value,
+      dietPref: document.getElementById('ob-diet').value,
+      allergies: ALLERGENS.filter(a=>document.getElementById('allergy-'+a).checked),
+    };
+    CURRENT.profile = profile;
+    CURRENT.computed = Calc.compute(profile);
+    CURRENT.dietPlan = Diet.generate(profile);
+    CURRENT.workoutPlan = Workout.generate(profile);
+    CURRENT.onboarded = true;
+    CURRENT.weightLogs.push({date:TODAY(), weight:profile.weightKg, note:'Starting point'});
+    DB.upsert(CURRENT);
+    Screens.show('app');
+    Router.go('dashboard');
+    return false;
+  }
+};
+
+/* ================================================================ DIET GENERATOR */
+const FOOD_POOL = {
+  breakfast:[
+    {name:'Oats with banana and peanut butter', diet:['veg','nonveg','eggetarian'], tags:['nuts'], kcal:380, protein:14},
+    {name:'Tofu scramble with spinach and turmeric', diet:['vegan','veg'], tags:['soy'], kcal:320, protein:22},
+    {name:'Greek yogurt with berries and honey', diet:['veg','nonveg','eggetarian'], tags:['milk'], kcal:260, protein:18},
+    {name:'Masala omelette with whole-wheat toast', diet:['nonveg','eggetarian'], tags:['egg','gluten'], kcal:340, protein:24},
+    {name:'Poha with peanuts and vegetables', diet:['veg','vegan','nonveg','eggetarian'], tags:['nuts'], kcal:290, protein:8},
+    {name:'Overnight chia oats with almond milk', diet:['vegan','veg','nonveg','eggetarian'], tags:['nuts','gluten'], kcal:310, protein:11},
+    {name:'Idli with sambar', diet:['vegan','veg','nonveg','eggetarian'], tags:[], kcal:270, protein:9},
+    {name:'Scrambled eggs with avocado toast', diet:['nonveg','eggetarian'], tags:['egg','gluten'], kcal:400, protein:22},
+  ],
+  lunch:[
+    {name:'Grilled chicken breast, brown rice, broccoli', diet:['nonveg'], tags:[], kcal:520, protein:42},
+    {name:'Paneer tikka bowl with quinoa', diet:['veg','eggetarian'], tags:['milk'], kcal:480, protein:28},
+    {name:'Chickpea and vegetable curry with rice', diet:['vegan','veg','nonveg','eggetarian'], tags:[], kcal:460, protein:18},
+    {name:'Grilled salmon with roasted sweet potato', diet:['nonveg'], tags:['fish'], kcal:540, protein:38},
+    {name:'Tempeh stir-fry with soba noodles', diet:['vegan','veg'], tags:['soy','gluten'], kcal:470, protein:24},
+    {name:'Lentil dal, brown rice, cucumber salad', diet:['vegan','veg','nonveg','eggetarian'], tags:[], kcal:430, protein:20},
+    {name:'Turkey and quinoa power bowl', diet:['nonveg'], tags:[], kcal:500, protein:36},
+    {name:'Shrimp and vegetable stir-fry', diet:['nonveg'], tags:['shellfish'], kcal:410, protein:32},
+  ],
+  dinner:[
+    {name:'Baked fish with steamed greens', diet:['nonveg'], tags:['fish'], kcal:420, protein:34},
+    {name:'Grilled tofu with roasted vegetables', diet:['vegan','veg'], tags:['soy'], kcal:390, protein:24},
+    {name:'Chicken and vegetable soup with whole-grain bread', diet:['nonveg'], tags:['gluten'], kcal:400, protein:30},
+    {name:'Paneer and vegetable stir-fry', diet:['veg','eggetarian'], tags:['milk'], kcal:410, protein:22},
+    {name:'Black bean and vegetable tacos (corn tortilla)', diet:['vegan','veg','nonveg','eggetarian'], tags:[], kcal:440, protein:16},
+    {name:'Egg curry with cauliflower rice', diet:['nonveg','eggetarian'], tags:['egg'], kcal:380, protein:26},
+    {name:'Mushroom and spinach whole-wheat pasta', diet:['vegan','veg','nonveg','eggetarian'], tags:['gluten'], kcal:450, protein:16},
+  ],
+  snack:[
+    {name:'Almonds and an apple', diet:['vegan','veg','nonveg','eggetarian'], tags:['nuts'], kcal:200, protein:5},
+    {name:'Protein shake with oat milk', diet:['vegan','veg','nonveg','eggetarian'], tags:['gluten'], kcal:180, protein:20},
+    {name:'Hummus with carrot sticks', diet:['vegan','veg','nonveg','eggetarian'], tags:[], kcal:160, protein:6},
+    {name:'Cottage cheese with pineapple', diet:['veg','nonveg','eggetarian'], tags:['milk'], kcal:170, protein:16},
+    {name:'Roasted chickpeas', diet:['vegan','veg','nonveg','eggetarian'], tags:[], kcal:150, protein:7},
+    {name:'Boiled eggs (2)', diet:['nonveg','eggetarian'], tags:['egg'], kcal:140, protein:12},
+  ]
+};
+const DAY_NAMES = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const Diet = {
+  filterPool(pool, profile){
+    return pool.filter(item=>{
+      if(!item.diet.includes(profile.dietPref)) return false;
+      if(item.tags.some(t=>profile.allergies.includes(t))) return false;
+      return true;
+    });
+  },
+  pick(pool, profile, n){
+    const filtered = Diet.filterPool(pool, profile);
+    const safe = filtered.length ? filtered : pool.filter(i=>!i.tags.some(t=>profile.allergies.includes(t)));
+    const shuffled = [...safe].sort(()=>Math.random()-0.5);
+    const out=[]; for(let i=0;i<n;i++) out.push(shuffled[i%shuffled.length]);
+    return out;
+  },
+  generate(profile){
+    const breakfasts = Diet.pick(FOOD_POOL.breakfast, profile, 7);
+    const lunches = Diet.pick(FOOD_POOL.lunch, profile, 7);
+    const dinners = Diet.pick(FOOD_POOL.dinner, profile, 7);
+    const snacks = Diet.pick(FOOD_POOL.snack, profile, 7);
+    const days = {};
+    DAY_NAMES.forEach((d,i)=>{
+      days[d] = {
+        breakfast: breakfasts[i], lunch: lunches[i], dinner: dinners[i], snack: snacks[i],
+        totalKcal: breakfasts[i].kcal+lunches[i].kcal+dinners[i].kcal+snacks[i].kcal,
+        totalProtein: breakfasts[i].protein+lunches[i].protein+dinners[i].protein+snacks[i].protein,
+      };
+    });
+    return {generatedAt: new Date().toISOString(), days};
+  }
+};
+
+/* ================================================================ WORKOUT GENERATOR */
+const EXERCISE_POOL = {
+  home:['Bodyweight squats','Push-ups','Reverse lunges','Plank hold','Glute bridges','Jumping jacks','Mountain climbers','Chair tricep dips','Superman raises','Wall sit','Burpees','Bicycle crunches'],
+  gym:['Barbell back squat','Bench press','Deadlift','Lat pulldown','Leg press','Dumbbell shoulder press','Seated cable row','Leg curl machine','Barbell bicep curl','Tricep pushdown','Incline dumbbell press','Leg extension'],
+  cardio:['Jump rope intervals','Brisk incline walk','Cycling intervals','Rowing machine','Stair climbs']
+};
+const Workout = {
+  buildDay(pool, count, setsRepsFn){
+    const shuffled = [...pool].sort(()=>Math.random()-0.5).slice(0,count);
+    return shuffled.map(name=>({name, ...setsRepsFn(), done:false}));
+  },
+  generate(profile){
+    const pool = profile.location==='gym' ? EXERCISE_POOL.gym : EXERCISE_POOL.home;
+    const days = {};
+    let schedule; // per weekday: {focus, restDay, exCount, setsReps}
+    const heavy = ()=>({sets:4, reps:'6-8'});
+    const hyper = ()=>({sets:3, reps:'8-12'});
+    const endur = ()=>({sets:3, reps:'12-15'});
+
+    if(profile.goal==='loss'){
+      schedule = ['Full body + cardio','Cardio intervals','Full body','Active recovery walk','Full body + cardio','Cardio intervals','Rest'];
+    } else if(profile.goal==='gain'){
+      schedule = ['Push (chest/shoulders/triceps)','Pull (back/biceps)','Legs','Rest','Push','Pull','Legs + core'];
+    } else if(profile.goal==='muscle'){
+      schedule = ['Upper body hypertrophy','Lower body hypertrophy','Rest','Push focus','Pull focus','Legs + glutes','Core + mobility'];
+    } else {
+      schedule = ['Full body','Cardio + mobility','Rest','Full body','Cardio + mobility','Active recovery','Rest'];
+    }
+
+    DAY_NAMES.forEach((d,i)=>{
+      const focus = schedule[i];
+      if(/rest/i.test(focus)){
+        days[d] = {focus:'Rest', restDay:true, exercises:[]};
+        return;
+      }
+      let exCount = 5, repFn = hyper;
+      if(profile.goal==='loss') repFn = endur;
+      if(profile.goal==='gain') repFn = heavy;
+      if(/cardio/i.test(focus) && !/\+/.test(focus)){
+        days[d] = {focus, restDay:false, exercises: Workout.buildDay(EXERCISE_POOL.cardio, 3, ()=>({sets:1, reps:'15-20 min'}))};
+        return;
+      }
+      let basePool = pool;
+      let list = Workout.buildDay(basePool, exCount, repFn);
+      if(/\+ cardio/i.test(focus)) list = list.concat(Workout.buildDay(EXERCISE_POOL.cardio,1,()=>({sets:1,reps:'10 min'})));
+      days[d] = {focus, restDay:false, exercises:list};
+    });
+    return {generatedAt:new Date().toISOString(), days};
+  }
+};
+
+/* ================================================================ HABITS */
+const Habits = {
+  waterTarget:8, sleepTarget:6,
+  get(user, dateKey){
+    if(!user.habits[dateKey]) user.habits[dateKey] = {water:0, meals:{breakfast:false,lunch:false,dinner:false}, workoutDone:false, sleepHours:0};
+    return user.habits[dateKey];
+  },
+  isDayComplete(user, dateKey){
+    const h = user.habits[dateKey]; if(!h) return false;
+    const mealsDone = h.meals.breakfast && h.meals.lunch && h.meals.dinner;
+    const weekday = DAY_NAMES[ (new Date(dateKey).getDay()+6)%7 ];
+    const plan = user.workoutPlan && user.workoutPlan.days[weekday];
+    const workoutOk = (plan && plan.restDay) ? true : h.workoutDone;
+    return h.water>=Habits.waterTarget && mealsDone && workoutOk && h.sleepHours>=Habits.sleepTarget;
+  },
+  computeStreak(user){
+    let streak=0;
+    for(let i=0;i<365;i++){
+      const d=new Date(); d.setDate(d.getDate()-i);
+      const key=d.toISOString().slice(0,10);
+      if(i===0 && !user.habits[key]) continue; // today not started yet doesn't break streak
+      if(Habits.isDayComplete(user,key)) streak++;
+      else { if(i===0) continue; break; }
+    }
+    return streak;
+  }
+};
+
+/* ================================================================ SCREENS / ROUTER */
+const Screens = {
+  show(name){
+    ['auth','onboarding','app','admin'].forEach(s=>{
+      document.getElementById('screen-'+s).classList.toggle('hidden', s!==name);
+    });
+  }
+};
+
+const App = {
+  boot(){
+    const sid = DB.getSession();
+    if(!sid){ Screens.show('auth'); return; }
+    CURRENT = DB.find(sid);
+    if(!CURRENT){ DB.clearSession(); Screens.show('auth'); return; }
+    document.getElementById('sidenav-username').textContent = CURRENT.name;
+    if(!CURRENT.onboarded){ Onboard.init(); Screens.show('onboarding'); return; }
+    CURRENT.streak = Habits.computeStreak(CURRENT);
+    DB.upsert(CURRENT);
+    Screens.show('app');
+    Router.go('dashboard');
+  }
+};
+
+const Router = {
+  go(view){
+    document.querySelectorAll('.nav-tag').forEach(n=> n.classList.toggle('active', n.dataset.view===view));
+    const main = document.getElementById('main-area');
+    main.innerHTML = Views[view] ? Views[view]() : '<div class="empty-state">Not found.</div>';
+    if(view==='progress') Progress.mountChart();
+    if(view==='coach') Coach.mount();
+  }
+};
+
+/* ================================================================ VIEWS */
+function fmtDate(iso){ const d=new Date(iso); return d.toLocaleDateString(undefined,{month:'short',day:'numeric'}); }
+
+const Views = {
+  dashboard(){
+    const u = CURRENT, h = Habits.get(u, TODAY());
+    const pct = Math.min(100, Math.round((u.streak/30)*100));
+    const weekday = DAY_NAMES[(new Date().getDay()+6)%7];
+    const todaysWorkout = u.workoutPlan.days[weekday];
+    const todaysDiet = u.dietPlan.days[weekday];
+    return `
+      <div class="topbar">
+        <div><div class="eyebrow">Dashboard</div><h2 class="mb-0">Welcome back, ${u.name.split(' ')[0]}</h2></div>
+        <span class="badge-goal">${goalLabel(u.profile.goal)}</span>
+      </div>
+      <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6 d-flex justify-content-center align-items-center">
+          <div class="streak-dial" style="--pct:${pct}"><div class="n">${u.streak}</div><div class="lbl">Day streak</div></div>
+        </div>
+        <div class="col-md-3 col-6"><div class="stat-plate"><div class="k">Target calories</div><div class="v">${u.computed.targetCalories}<small> kcal</small></div></div></div>
+        <div class="col-md-3 col-6"><div class="stat-plate"><div class="k">BMI</div><div class="v">${u.computed.bmi}<small> ${u.computed.bmiCategory}</small></div></div></div>
+        <div class="col-md-3 col-6"><div class="stat-plate"><div class="k">Today's water</div><div class="v">${h.water}<small> / ${Habits.waterTarget} glasses</small></div></div></div>
+      </div>
+      <div class="row g-3">
+        <div class="col-lg-6">
+          <div class="card-plate h-100">
+            <div class="eyebrow mb-2">Today's workout — ${weekday}</div>
+            ${todaysWorkout.restDay ? `<div class="empty-state"><div class="disp">Rest day</div>Recovery is part of the plan. Hydrate and stretch.</div>` :
+              `<h4 class="mb-2">${todaysWorkout.focus}</h4>` + todaysWorkout.exercises.slice(0,4).map(ex=>`
+                <div class="ex-row"><div>${ex.name}</div><div class="mono" style="color:var(--steel);">${ex.sets}×${ex.reps}</div></div>`).join('') +
+                `<button class="btn-ghost-sm mt-2" onclick="Router.go('workout')">Open full plan →</button>`}
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="card-plate h-100">
+            <div class="eyebrow mb-2">Today's meals — ${weekday}</div>
+            <div class="meal-row"><div><span class="meal-tag">Breakfast</span><br>${todaysDiet.breakfast.name}</div><div class="mono">${todaysDiet.breakfast.kcal} kcal</div></div>
+            <div class="meal-row"><div><span class="meal-tag">Lunch</span><br>${todaysDiet.lunch.name}</div><div class="mono">${todaysDiet.lunch.kcal} kcal</div></div>
+            <div class="meal-row"><div><span class="meal-tag">Dinner</span><br>${todaysDiet.dinner.name}</div><div class="mono">${todaysDiet.dinner.kcal} kcal</div></div>
+            <button class="btn-ghost-sm mt-2" onclick="Router.go('diet')">Open full plan →</button>
+          </div>
+        </div>
+      </div>
+      <div class="row g-3 mt-1">
+        <div class="col-12">
+          <div class="card-plate">
+            <div class="eyebrow mb-2">Macro targets</div>
+            <div class="row g-3">
+              ${macroBar('Protein', u.computed.macros.protein, 'g', 'var(--ember)')}
+              ${macroBar('Carbs', u.computed.macros.carb, 'g', 'var(--teal)')}
+              ${macroBar('Fat', u.computed.macros.fat, 'g', 'var(--chalk-dim)')}
+            </div>
+          </div>
+        </div>
+      </div>`;
+  },
+
+  diet(){
+    const u=CURRENT;
+    const rows = DAY_NAMES.map(d=>{
+      const day = u.dietPlan.days[d];
+      return `<div class="card-plate mb-2">
+        <div class="d-flex justify-content-between mb-2"><h5 class="mb-0">${d}</h5><span class="mono" style="color:var(--steel);">${day.totalKcal} kcal · ${day.totalProtein}g protein</span></div>
+        <div class="meal-row"><div><span class="meal-tag">Breakfast</span><br>${day.breakfast.name}</div><div class="mono">${day.breakfast.kcal} kcal</div></div>
+        <div class="meal-row"><div><span class="meal-tag">Lunch</span><br>${day.lunch.name}</div><div class="mono">${day.lunch.kcal} kcal</div></div>
+        <div class="meal-row"><div><span class="meal-tag">Dinner</span><br>${day.dinner.name}</div><div class="mono">${day.dinner.kcal} kcal</div></div>
+        <div class="meal-row"><div><span class="meal-tag">Snack</span><br>${day.snack.name}</div><div class="mono">${day.snack.kcal} kcal</div></div>
+      </div>`;
+    }).join('');
+    return `
+      <div class="topbar">
+        <div><div class="eyebrow">Nutrition</div><h2 class="mb-0">7-day diet plan</h2></div>
+        <div class="d-flex gap-2 align-items-center">
+          <span class="badge-goal">${u.profile.dietPref}</span>
+          <button class="btn btn-ember" onclick="Diet.regenerate()">Regenerate plan</button>
+        </div>
+      </div>
+      ${u.profile.allergies.length ? `<div class="mb-3" style="font-size:.8rem;color:var(--steel);">Excluding: ${u.profile.allergies.join(', ')}</div>` : ''}
+      ${rows}`;
+  },
+
+  workout(){
+    const u=CURRENT;
+    const weekday = DAY_NAMES[(new Date().getDay()+6)%7];
+    if(!Workout.activeDay) Workout.activeDay = weekday;
+    const day = u.workoutPlan.days[Workout.activeDay];
+    return `
+      <div class="topbar">
+        <div><div class="eyebrow">Training</div><h2 class="mb-0">Workout plan</h2></div>
+        <div class="d-flex gap-2">
+          <span class="badge-goal">${u.profile.location}</span>
+          <button class="btn btn-ember" onclick="Workout.regenerate()">Regenerate plan</button>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        ${DAY_NAMES.map(d=>`<button class="day-tab ${d===Workout.activeDay?'active':''} ${u.workoutPlan.days[d].restDay?'rest':''}" onclick="Workout.selectDay('${d}')">${d.slice(0,3)}</button>`).join('')}
+      </div>
+      <div class="card-plate">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h4 class="mb-0">${Workout.activeDay} — ${day.focus}</h4>
+          ${!day.restDay ? `<label class="pill-check mono" style="font-size:.75rem;"><input type="checkbox" ${allDone(day)?'checked':''} onchange="Workout.markWorkoutDone(this.checked)"> mark today's habit as done</label>`:''}
+        </div>
+        ${day.restDay ? `<div class="empty-state"><div class="disp">Rest day</div>No exercises scheduled — light stretching or a walk is optional.</div>` :
+          day.exercises.map((ex,i)=>`
+            <div class="ex-row">
+              <label class="pill-check d-flex align-items-center gap-2">
+                <input type="checkbox" ${ex.done?'checked':''} onchange="Workout.toggleExercise('${Workout.activeDay}',${i},this.checked)">
+                <span style="${ex.done?'text-decoration:line-through;color:var(--steel);':''}">${ex.name}</span>
+              </label>
+              <div class="mono" style="color:var(--steel);">${ex.sets}×${ex.reps}</div>
+            </div>`).join('')}
+      </div>`;
+  },
+
+  habits(){
+    const u=CURRENT, key=TODAY(), h=Habits.get(u,key);
+    return `
+      <div class="topbar"><div><div class="eyebrow">Daily check-in</div><h2 class="mb-0">Habit tracker</h2></div>
+        <span class="mono" style="color:var(--steel);">${new Date().toLocaleDateString(undefined,{weekday:'long', month:'short', day:'numeric'})}</span>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="card-plate">
+            <div class="eyebrow mb-2">Water intake</div>
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <button class="btn-outline-chalk btn" onclick="HabitsUI.water(-1)">−</button>
+              <div class="disp" style="font-size:2rem;min-width:70px;text-align:center;">${h.water}/${Habits.waterTarget}</div>
+              <button class="btn-outline-chalk btn" onclick="HabitsUI.water(1)">+</button>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,h.water/Habits.waterTarget*100)}%"></div></div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card-plate">
+            <div class="eyebrow mb-2">Sleep last night (hours)</div>
+            <input type="range" min="0" max="12" step="0.5" value="${h.sleepHours}" class="form-range" oninput="HabitsUI.sleep(this.value)">
+            <div class="disp" style="font-size:1.6rem;">${h.sleepHours}h <small style="font-family:var(--body);font-size:.75rem;color:var(--steel);">/ ${Habits.sleepTarget}h target</small></div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card-plate">
+            <div class="eyebrow mb-2">Meals logged</div>
+            ${['breakfast','lunch','dinner'].map(m=>`
+              <label class="pill-check d-flex justify-content-between align-items-center py-2" style="border-bottom:1px solid var(--line);text-transform:capitalize;">
+                ${m}<input type="checkbox" class="form-check-input" ${h.meals[m]?'checked':''} onchange="HabitsUI.meal('${m}',this.checked)">
+              </label>`).join('')}
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card-plate">
+            <div class="eyebrow mb-2">Workout completion</div>
+            <label class="pill-check d-flex justify-content-between align-items-center py-2">
+              Completed today's workout
+              <input type="checkbox" class="form-check-input" ${h.workoutDone?'checked':''} onchange="HabitsUI.workout(this.checked)">
+            </label>
+            <div style="font-size:.78rem;color:var(--steel);">Rest days auto-count as complete.</div>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="card-plate d-flex justify-content-between align-items-center">
+            <div>
+              <div class="eyebrow mb-1">Status</div>
+              <div class="disp" style="font-size:1.3rem;">${Habits.isDayComplete(u,key) ? 'Day complete — streak counted' : 'Keep going — day not complete yet'}</div>
+            </div>
+            <div class="streak-dial" style="--pct:${Math.min(100,u.streak/30*100)};width:90px;height:90px;"><div class="n" style="font-size:1.7rem;">${u.streak}</div><div class="lbl">streak</div></div>
+          </div>
+        </div>
+      </div>`;
+  },
+
+  progress(){
+    const u=CURRENT;
+    const logs = [...u.weightLogs].sort((a,b)=>a.date.localeCompare(b.date));
+    const last = logs[logs.length-1], first = logs[0];
+    let insight = 'Log a weigh-in to start seeing trends.';
+    if(logs.length>=2){
+      const diff = +(last.weight-first.weight).toFixed(1);
+      const dir = diff<0?'lost':'gained';
+      const goalWord = u.profile.goal==='loss' ? (diff<0?'on track':'trending the wrong way for your fat-loss goal') :
+                        u.profile.goal==='gain'||u.profile.goal==='muscle' ? (diff>0?'on track':'trending the wrong way for your weight-gain goal') :
+                        'holding roughly steady, which fits a maintain goal';
+      insight = `You've ${dir} ${Math.abs(diff)}kg over the last ${logs.length} check-ins — ${goalWord}.`;
+    }
+    return `
+      <div class="topbar"><div><div class="eyebrow">Weekly progress</div><h2 class="mb-0">Weigh-ins & trend</h2></div></div>
+      <div class="row g-3">
+        <div class="col-lg-7">
+          <div class="card-plate">
+            <div class="eyebrow mb-2">Weight trend</div>
+            ${logs.length ? '<canvas id="weight-chart" height="180"></canvas>' : `<div class="empty-state"><div class="disp">No data yet</div>Log your first weigh-in to see a trend line here.</div>`}
+            ${logs.length ? `<div class="mt-3" style="font-size:.88rem;color:var(--chalk-dim);">${insight}</div>` : ''}
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="card-plate mb-3">
+            <div class="eyebrow mb-2">Log a check-in</div>
+            <form onsubmit="return Progress.logWeight(event)">
+              <div class="mb-2"><label class="form-label">Weight (kg)</label><input required type="number" step="0.1" class="form-control" id="pw-weight" value="${u.profile.weightKg}"></div>
+              <div class="mb-2"><label class="form-label">Note (optional)</label><input class="form-control" id="pw-note" placeholder="How did this week feel?"></div>
+              <div class="mb-2"><label class="form-label">Photo (optional)</label><input type="file" accept="image/*" class="form-control" id="pw-photo"></div>
+              <button class="btn btn-ember w-100 mt-2" type="submit">Save check-in</button>
+            </form>
+          </div>
+          <div class="card-plate" style="max-height:260px;overflow-y:auto;">
+            <div class="eyebrow mb-2">History</div>
+            ${logs.length ? [...logs].reverse().map(l=>`
+              <div class="d-flex gap-2 align-items-center py-2" style="border-bottom:1px solid var(--line);">
+                ${l.photo ? `<img src="${l.photo}" style="width:38px;height:38px;object-fit:cover;border:1px solid var(--line);">` : `<div style="width:38px;height:38px;border:1px dashed var(--line-strong);"></div>`}
+                <div class="flex-fill">
+                  <div class="mono" style="font-size:.8rem;">${fmtDate(l.date)} — ${l.weight}kg</div>
+                  ${l.note?`<div style="font-size:.75rem;color:var(--steel);">${escapeHtml(l.note)}</div>`:''}
+                </div>
+              </div>`).join('') : `<div style="font-size:.8rem;color:var(--steel);">No entries yet.</div>`}
+          </div>
+        </div>
+      </div>`;
+  },
+
+  coach(){
+    return `
+      <div class="topbar"><div><div class="eyebrow">Ask ember</div><h2 class="mb-0">Coach chat</h2></div></div>
+      <div class="card-plate">
+        <div class="chat-window" id="chat-window"></div>
+        <form class="d-flex gap-2 mt-3" onsubmit="return Coach.send(event)">
+          <input class="form-control" id="chat-input" placeholder="Ask about your streak, calories, today's workout…" autocomplete="off">
+          <button class="btn btn-ember" type="submit">Send</button>
+        </form>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          ${['My streak?','What should I eat today?','My workout today?','My BMI?','Water so far today?'].map((q,qi)=>`<button type="button" class="btn-ghost-sm" onclick="Coach.quick(${qi})">${q}</button>`).join('')}
+        </div>
+      </div>`;
+  },
+
+  profile(){
+    const u=CURRENT, p=u.profile;
+    return `
+      <div class="topbar"><div><div class="eyebrow">Account</div><h2 class="mb-0">Profile & settings</h2></div></div>
+      <div class="row g-3">
+        <div class="col-lg-6">
+          <div class="card-plate">
+            <div class="eyebrow mb-2">Details</div>
+            <div class="mono" style="font-size:.85rem;line-height:2;">
+              Name: ${u.name}<br>Email: ${u.email}<br>Age: ${p.age} · ${p.sex}<br>
+              Height: ${p.heightCm}cm · Weight: ${p.weightKg}kg<br>
+              Goal: ${goalLabel(p.goal)} · Activity: ${p.activityLevel}<br>
+              Location: ${p.location} · Diet: ${p.dietPref}<br>
+              Allergies: ${p.allergies.length?p.allergies.join(', '):'None'}
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="card-plate">
+            <div class="eyebrow mb-2">Update weight</div>
+            <form onsubmit="return ProfileUI.updateWeight(event)">
+              <div class="mb-2"><input type="number" step="0.1" class="form-control" id="prof-weight" value="${p.weightKg}"></div>
+              <button class="btn btn-ember" type="submit">Recalculate plans</button>
+            </form>
+            <div style="font-size:.72rem;color:var(--steel);" class="mt-2">Recalculates BMI, calories, macros. Diet & workout plans stay the same until regenerated.</div>
+          </div>
+        </div>
+      </div>`;
+  }
+};
+
+function goalLabel(id){ return (GOALS.find(g=>g.id===id)||{}).label || id; }
+function macroBar(label, grams, unit, color){
+  const kcalPerG = label==='Fat'?9:4;
+  return `<div class="col-md-4">
+    <div class="d-flex justify-content-between mb-1"><span style="font-size:.8rem;">${label}</span><span class="mono" style="font-size:.8rem;">${grams}${unit}</span></div>
+    <div class="bar-track"><div class="bar-fill" style="width:100%;background:${color};"></div></div>
+  </div>`;
+}
+function allDone(day){ return day.exercises.length && day.exercises.every(e=>e.done); }
+function escapeHtml(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+/* ---------------- diet/workout regenerate + interactions ---------------- */
+Diet.regenerate = function(){
+  CURRENT.dietPlan = Diet.generate(CURRENT.profile);
+  DB.upsert(CURRENT);
+  Router.go('diet');
+};
+Workout.activeDay = null;
+Workout.regenerate = function(){
+  CURRENT.workoutPlan = Workout.generate(CURRENT.profile);
+  DB.upsert(CURRENT);
+  Router.go('workout');
+};
+Workout.selectDay = function(d){ Workout.activeDay = d; Router.go('workout'); };
+Workout.toggleExercise = function(day, idx, val){
+  CURRENT.workoutPlan.days[day].exercises[idx].done = val;
+  DB.upsert(CURRENT);
+  Router.go('workout');
+};
+Workout.markWorkoutDone = function(val){
+  const h = Habits.get(CURRENT, TODAY());
+  h.workoutDone = val;
+  CURRENT.streak = Habits.computeStreak(CURRENT);
+  DB.upsert(CURRENT);
+  Router.go('workout');
+};
+
+const HabitsUI = {
+  water(delta){
+    const h = Habits.get(CURRENT, TODAY());
+    h.water = Math.max(0, Math.min(20, h.water+delta));
+    CURRENT.streak = Habits.computeStreak(CURRENT);
+    DB.upsert(CURRENT); Router.go('habits');
+  },
+  sleep(val){
+    const h = Habits.get(CURRENT, TODAY());
+    h.sleepHours = +val;
+    CURRENT.streak = Habits.computeStreak(CURRENT);
+    DB.upsert(CURRENT); Router.go('habits');
+  },
+  meal(which, val){
+    const h = Habits.get(CURRENT, TODAY());
+    h.meals[which] = val;
+    CURRENT.streak = Habits.computeStreak(CURRENT);
+    DB.upsert(CURRENT); Router.go('habits');
+  },
+  workout(val){
+    const h = Habits.get(CURRENT, TODAY());
+    h.workoutDone = val;
+    CURRENT.streak = Habits.computeStreak(CURRENT);
+    DB.upsert(CURRENT); Router.go('habits');
+  }
+};
+
+const Progress = {
+  mountChart(){
+    const u=CURRENT;
+    const logs = [...u.weightLogs].sort((a,b)=>a.date.localeCompare(b.date));
+    if(!logs.length) return;
+    const ctx = document.getElementById('weight-chart');
+    if(!ctx || !window.Chart) return;
+    new Chart(ctx, {
+      type:'line',
+      data:{ labels: logs.map(l=>fmtDate(l.date)),
+        datasets:[{ data: logs.map(l=>l.weight), borderColor:'#FF5A1F', backgroundColor:'rgba(255,90,31,.15)', tension:.3, fill:true, pointBackgroundColor:'#FF5A1F' }]},
+      options:{ plugins:{legend:{display:false}}, scales:{
+        x:{ticks:{color:'#8A8578'}, grid:{color:'rgba(243,239,230,.08)'}},
+        y:{ticks:{color:'#8A8578'}, grid:{color:'rgba(243,239,230,.08)'}}
+      }}
+    });
+  },
+  logWeight(e){
+    e.preventDefault();
+    const weight = +document.getElementById('pw-weight').value;
+    const note = document.getElementById('pw-note').value.trim();
+    const fileInput = document.getElementById('pw-photo');
+    const save = (photo)=>{
+      CURRENT.weightLogs.push({date:TODAY(), weight, note, photo});
+      CURRENT.profile.weightKg = weight;
+      CURRENT.computed = Calc.compute(CURRENT.profile);
+      DB.upsert(CURRENT);
+      Router.go('progress');
+    };
+    if(fileInput.files && fileInput.files[0]){
+      resizeImage(fileInput.files[0], 200, (dataUrl)=> save(dataUrl));
+    } else { save(null); }
+    return false;
+  }
+};
+function resizeImage(file, maxW, cb){
+  const reader = new FileReader();
+  reader.onload = (ev)=>{
+    const img = new Image();
+    img.onload = ()=>{
+      const scale = Math.min(1, maxW/img.width);
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width*scale; canvas.height = img.height*scale;
+      canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+      cb(canvas.toDataURL('image/jpeg', 0.6));
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+const ProfileUI = {
+  updateWeight(e){
+    e.preventDefault();
+    CURRENT.profile.weightKg = +document.getElementById('prof-weight').value;
+    CURRENT.computed = Calc.compute(CURRENT.profile);
+    DB.upsert(CURRENT);
+    Router.go('profile');
+    return false;
+  }
+};
+
+/* ================================================================ CHATBOT */
+const Coach = {
+  history:[],
+  mount(){
+    if(!Coach.history.length){
+      Coach.push('bot', `Hey ${CURRENT.name.split(' ')[0]}, I'm your coach. Ask me about your streak, today's meals or workout, your calories, BMI, or water intake.`);
+    }
+    Coach.render();
+  },
+  push(who, text){ Coach.history.push({who, text, t: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}); },
+  render(){
+    const win = document.getElementById('chat-window');
+    if(!win) return;
+    win.innerHTML = Coach.history.map(m=>`<div class="msg ${m.who}">${m.text}<small>${m.t}</small></div>`).join('');
+    win.scrollTop = win.scrollHeight;
+  },
+  quickQuestions:['What is my streak?','What should I eat today?','What is my workout today?','What is my BMI?','How much water have I had today?'],
+  quick(i){ document.getElementById('chat-input').value=Coach.quickQuestions[i]; Coach.send(new Event('submit')); },
+  send(e){
+    if(e && e.preventDefault) e.preventDefault();
+    const input = document.getElementById('chat-input');
+    const text = input.value.trim();
+    if(!text) return false;
+    Coach.push('user', escapeHtml(text));
+    Coach.push('bot', Coach.reply(text.toLowerCase()));
+    input.value='';
+    Coach.render();
+    return false;
+  },
+  reply(q){
+    const u = CURRENT;
+    const weekday = DAY_NAMES[(new Date().getDay()+6)%7];
+    const h = Habits.get(u, TODAY());
+    if(/streak/.test(q)) return `Your current streak is <b>${u.streak} day${u.streak===1?'':'s'}</b>. ${u.streak>0?'Keep it alive by completing today\u2019s water, meals, sleep and workout.':'Complete all of today\u2019s habits to start one.'}`;
+    if(/bmi/.test(q)) return `Your BMI is <b>${u.computed.bmi}</b> (${u.computed.bmiCategory}), based on ${u.profile.heightCm}cm and ${u.profile.weightKg}kg.`;
+    if(/calor|macro/.test(q)) return `Your daily target is <b>${u.computed.targetCalories} kcal</b> — protein ${u.computed.macros.protein}g, carbs ${u.computed.macros.carb}g, fat ${u.computed.macros.fat}g.`;
+    if(/water/.test(q)) return `You've had <b>${h.water}/${Habits.waterTarget}</b> glasses of water today.${h.water<Habits.waterTarget?' A few more to go!':' Target hit — nice.'}`;
+    if(/eat|meal|diet|food/.test(q)){
+      const d = u.dietPlan.days[weekday];
+      return `Today (${weekday}) — Breakfast: ${d.breakfast.name}. Lunch: ${d.lunch.name}. Dinner: ${d.dinner.name}. Snack: ${d.snack.name}. Total ≈ ${d.totalKcal} kcal.`;
+    }
+    if(/workout|exercise|gym|train/.test(q)){
+      const d = u.workoutPlan.days[weekday];
+      if(d.restDay) return `Today (${weekday}) is a <b>rest day</b> in your plan — recovery counts too.`;
+      return `Today (${weekday}) — ${d.focus}: ${d.exercises.map(e=>e.name+' ('+e.sets+'x'+e.reps+')').join(', ')}.`;
+    }
+    if(/sleep/.test(q)) return `You logged <b>${h.sleepHours}h</b> of sleep last night. Target is ${Habits.sleepTarget}h+.`;
+    if(/weight|progress|trend/.test(q)){
+      if(!u.weightLogs.length) return `You haven't logged a check-in yet — head to Progress to add your first weigh-in.`;
+      const last = u.weightLogs[u.weightLogs.length-1];
+      return `Your most recent check-in was <b>${last.weight}kg</b> on ${fmtDate(last.date)}. You've logged ${u.weightLogs.length} check-in${u.weightLogs.length===1?'':'s'} total.`;
+    }
+    if(/goal/.test(q)) return `Your current goal is <b>${goalLabel(u.profile.goal)}</b>, training at ${u.profile.location} with ${u.profile.activityLevel} activity.`;
+    if(/hi|hello|hey/.test(q)) return `Hey! Ask me about your streak, today's meals, today's workout, calories, BMI, water or sleep.`;
+    return `I can answer questions about your streak, calories/macros, BMI, today's meals, today's workout, water and sleep. Try asking "what's my streak?"`;
+  }
+};
+
+/* ================================================================ ADMIN */
+const Admin = {
+  promptGate(){
+    document.getElementById('admin-gate').classList.remove('hidden');
+    document.getElementById('admin-passcode-input').value='';
+    document.getElementById('admin-gate-error').textContent='';
+    document.getElementById('admin-passcode-input').focus();
+  },
+  closeGate(){ document.getElementById('admin-gate').classList.add('hidden'); },
+  checkGate(){
+    const val = document.getElementById('admin-passcode-input').value;
+    if(val===ADMIN_PASSCODE){
+      Admin.closeGate();
+      Screens.show('admin');
+      Admin.render();
+    } else {
+      document.getElementById('admin-gate-error').textContent='Incorrect passcode.';
+    }
+  },
+  exit(){ Screens.show('auth'); },
+  render(){
+    const users = DB.all();
+    const total = users.length;
+    const active = users.filter(u=>u.status==='active').length;
+    const avgStreak = total ? Math.round(users.reduce((s,u)=>s+(u.streak||0),0)/total) : 0;
+    const goalCounts = {};
+    users.forEach(u=>{ const g = u.profile ? u.profile.goal : 'unset'; goalCounts[g]=(goalCounts[g]||0)+1; });
+    const el = document.getElementById('admin-content');
+    el.innerHTML = `
+      <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6"><div class="stat-plate"><div class="k">Total users</div><div class="v">${total}</div></div></div>
+        <div class="col-md-3 col-6"><div class="stat-plate"><div class="k">Active</div><div class="v">${active}</div></div></div>
+        <div class="col-md-3 col-6"><div class="stat-plate"><div class="k">Suspended</div><div class="v">${total-active}</div></div></div>
+        <div class="col-md-3 col-6"><div class="stat-plate"><div class="k">Avg streak</div><div class="v">${avgStreak}<small> days</small></div></div></div>
+      </div>
+      <div class="card-plate mb-4">
+        <div class="eyebrow mb-2">Goal distribution</div>
+        <div class="row g-2">
+          ${Object.entries(goalCounts).map(([g,c])=>`
+            <div class="col-md-3 col-6">
+              <div style="font-size:.78rem;color:var(--chalk-dim);text-transform:capitalize;">${g} — ${c}</div>
+              <div class="bar-track"><div class="bar-fill teal" style="width:${total?Math.round(c/total*100):0}%"></div></div>
+            </div>`).join('')}
+        </div>
+      </div>
+      <div class="card-plate">
+        <div class="eyebrow mb-3">Registered users</div>
+        <div class="table-responsive">
+        <table class="table table-ember">
+          <thead><tr><th>Name</th><th>Email</th><th>Goal</th><th>Streak</th><th>Status</th><th>Role</th><th>Actions</th></tr></thead>
+          <tbody>
+          ${users.map(u=>`
+            <tr>
+              <td>${escapeHtml(u.name)}</td>
+              <td class="mono" style="font-size:.8rem;">${escapeHtml(u.email)}</td>
+              <td>${u.profile?goalLabel(u.profile.goal):'—'}</td>
+              <td class="mono">${u.streak||0}</td>
+              <td><span class="badge-goal ${u.status==='active'?'badge-active':'badge-suspended'}">${u.status}</span></td>
+              <td class="mono" style="font-size:.8rem;">${u.role}</td>
+              <td>
+                <button class="btn-ghost-sm" onclick="Admin.toggleStatus('${u.id}')">${u.status==='active'?'Suspend':'Activate'}</button>
+                <button class="btn-ghost-sm" onclick="Admin.togglePromote('${u.id}')">${u.role==='admin'?'Demote':'Promote'}</button>
+                <button class="btn-ghost-sm" onclick="Admin.deleteUser('${u.id}')" style="color:var(--rust);">Delete</button>
+              </td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+        </div>
+      </div>`;
+  },
+  toggleStatus(id){
+    const u = DB.find(id); if(!u) return;
+    u.status = u.status==='active' ? 'suspended' : 'active';
+    DB.upsert(u); Admin.render();
+  },
+  togglePromote(id){
+    const u = DB.find(id); if(!u) return;
+    u.role = u.role==='admin' ? 'user' : 'admin';
+    DB.upsert(u); Admin.render();
+  },
+  deleteUser(id){
+    if(!confirm('Delete this user permanently? This cannot be undone.')) return;
+    DB.remove(id);
+    if(CURRENT && CURRENT.id===id){ DB.clearSession(); CURRENT=null; }
+    Admin.render();
+  }
+};
+
+/* ================================================================ INIT */
+seedIfEmpty();
+Auth.switchTab('login');
+App.boot();
+</script>
+</body>
+</html>
